@@ -534,7 +534,7 @@ function EditForm({
               autoCorrect={false}
               returnKeyType="done"
               onSubmitEditing={onAddLabel}
-              blurOnSubmit={false}
+              submitBehavior="submit"
               editable={!saving}
             />
             <Pressable

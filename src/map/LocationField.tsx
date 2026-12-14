@@ -95,7 +95,7 @@ export function LocationField({value, onChange, disabled}: Props) {
           placeholder={t.edit.searchLocation}
           returnKeyType="search"
           onSubmitEditing={submit}
-          blurOnSubmit={false}
+          submitBehavior="submit"
           editable={!disabled}
         />
         <Pressable
