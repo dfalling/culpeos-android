@@ -86,6 +86,7 @@ android {
         def releaseVersionCode = System.getenv('RELEASE_VERSION_CODE') ?: project.findProperty('RELEASE_VERSION_CODE')
         versionCode releaseVersionCode ? releaseVersionCode.toInteger() : 1
         versionName releaseVersionName ?: "0.0.1"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
         debug {
@@ -121,6 +122,22 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
+    testOptions {
+        managedDevices {
+            // CI boots this emulator itself via Gradle Managed Devices — no
+            // external device lab. ATD ("Automated Test Device") images boot
+            // faster and use less disk than full AOSP images. Task:
+            // ./gradlew pixel7api34DebugAndroidTest
+            // (AGP 9 renamed the DSL block from `devices` to `localDevices`.)
+            localDevices {
+                create("pixel7api34") {
+                    device = "Pixel 7"
+                    apiLevel = 34
+                    systemImageSource = "aosp-atd"
+                }
+            }
+        }
+    }
 }
 
 dependencies {
@@ -132,4 +149,13 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+
+    // Instrumented smoke test (LaunchSmokeTest): launches the app on a real
+    // Android system and fails if the process dies at startup. This is the
+    // only test layer that can catch native-side launch crashes (SoLoader /
+    // DSO errors, JNI registration failures) — Jest never executes native code.
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
 }

@@ -4,7 +4,14 @@ buildscript {
         minSdkVersion = 26
         compileSdkVersion = 36
         targetSdkVersion = 36
-        ndkVersion = "27.1.12297006"
+        // Must match react-native's catalog ndkVersion (gradle/libs.versions.toml).
+        // RN 0.89 bundles fbjni 0.8.1, built against NDK 28's libc++; with an older
+        // NDK the app's CMake stages a libc++_shared.so missing the newer libc++abi
+        // symbols (e.g. __cxa_init_primary_exception), which outranks the correct
+        // copies inside the AARs and makes libfbjni.so fail to dlopen at startup:
+        // SoLoader then reports "couldn't find DSO to load: libfbjni.so" and the
+        // app hard-crashes on launch.
+        ndkVersion = "28.2.13676358"
         kotlinVersion = "2.2.0"
     }
     repositories {

@@ -146,6 +146,21 @@ bunx tsc --noEmit    # typecheck
 
 Reload the app on device with `R` twice (emulator) or shake (physical device).
 
+### Launch smoke test
+
+`LaunchSmokeTest` installs the APK on an emulator, launches `MainActivity` and
+fails if the process dies at startup — the only guard against native launch
+crashes (SoLoader/DSO errors, JNI failures), which Jest cannot see. CI runs it
+on every PR (`android-smoke` job) on a Gradle-managed emulator. Locally, with a
+device or emulator connected:
+
+```sh
+cd android
+./gradlew :app:connectedDebugAndroidTest -PreactNativeArchitectures=x86_64
+```
+
+Drop the `-P` flag to test against a physical arm64 device.
+
 ## Localization
 
 The app is translated into English, Spanish and Portuguese (`src/i18n/`) and follows
