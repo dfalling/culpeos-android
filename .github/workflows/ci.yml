@@ -45,3 +45,38 @@ jobs:
       - name: assembleDebug
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+  android-smoke:
+    name: Android launch smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: bun install --frozen-lockfile
+
+      # Boots a Gradle-managed emulator (see pixel7api34 in android/app/build.gradle),
+      # installs the APK and launches it. Catches native startup crashes
+      # (SoLoader/DSO, JNI) that assembleDebug alone cannot see. Jest tests
+      # never execute native code, so this is the only guard for that class.
+      # CI emulators are x86_64, overriding the arm64-v8a device pin from
+      # android/gradle.properties.
+      - name: Launch smoke test (Gradle Managed Device)
+        working-directory: android
+        # Scoped to :app — some RN libraries ship androidTest sources that don't
+        # compile (e.g. encrypted-storage instantiates the now-abstract
+        # ReactApplicationContext), and root-level tasks would run those too.
+        run: ./gradlew :app:pixel7api34DebugAndroidTest -PreactNativeArchitectures=x86_64 --no-daemon --stacktrace
+
+      - name: Upload test results and device logs
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: android-smoke-failure-logs
+          path: |
+            android/app/build/outputs/androidTest-results/
+            android/app/build/outputs/managed_device_android_test_additional_output/
+          if-no-files-found: ignore
