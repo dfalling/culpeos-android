@@ -58,6 +58,19 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      # The ubuntu-26.04 runner image (ubuntu-latest since the 2026-12-15 image
+      # release) no longer gives the runner user access to /dev/kvm, so the
+      # emulator aborts with "x86_64 emulation currently requires hardware
+      # acceleration!". World-open the KVM node via udev — GitHub's documented
+      # recipe for hardware-accelerated Android virtualization on hosted
+      # runners (github.blog 2024-04-02 changelog).
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
       # Boots a Gradle-managed emulator (see pixel7api34 in android/app/build.gradle),
       # installs the APK and launches it. Catches native startup crashes
       # (SoLoader/DSO, JNI) that assembleDebug alone cannot see. Jest tests
