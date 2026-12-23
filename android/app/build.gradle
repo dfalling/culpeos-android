@@ -155,7 +155,7 @@ dependencies {
     // only test layer that can catch native-side launch crashes (SoLoader /
     // DSO errors, JNI registration failures) — Jest never executes native code.
     androidTestImplementation("androidx.test:core:1.7.0")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test:rules:1.7.0")
 }
